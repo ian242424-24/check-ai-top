@@ -1,4 +1,13 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>check ai top</title>
+<meta name="description" content="ChatGPT, Gemini, Claude 등 AI 챗봇 점유율, 1년 추세, 장단점, 사용자 별점 리뷰를 한 페이지에서. 매월 업데이트.">
+<meta property="og:title" content="check ai top">
+<meta property="og:description" content="AI 챗봇 점유율·추세·장단점·별점 리뷰를 한 페이지에서. 매월 업데이트.">
+<meta property="og:type" content="website">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,7 +45,8 @@
   --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef;
   --dot-old: #56626e; --star: #f5c542; color-scheme: dark;
 }
-body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
 .wrap { max-width: 920px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 96px; display: grid; gap: 40px; }
 h1, h2, h3 { margin: 0; text-wrap: balance; line-height: 1.3; }
 h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.01em; }
@@ -133,6 +143,7 @@ th.n { text-align: right; }
 .star-in { display: flex; gap: 2px; }
 .star-in button { font-size: 28px; line-height: 1; background: none; border: 0; padding: 2px; cursor: pointer; color: var(--line); }
 .star-in button.on { color: var(--star); }
+.rv-form input[type=text] { font: inherit; font-size: 14px; width: 100%; max-width: 260px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
 .rv-form textarea { font: inherit; font-size: 14px; width: 100%; box-sizing: border-box; min-height: 80px; resize: vertical; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
 .rv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .btn { font: inherit; font-size: 14px; font-weight: 500; border: 0; border-radius: 999px; padding: 8px 18px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
@@ -172,6 +183,8 @@ th.n { text-align: right; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
+</head>
+<body>
 <div class="wrap">
   <header>
     <div class="eyebrow" id="stamp"></div>
@@ -242,6 +255,7 @@ th.n { text-align: right; }
       </div>
       <form class="rv-form" id="rv-form" hidden>
         <label for="rv-text" class="small" id="rv-form-title">내 리뷰</label>
+        <input type="text" id="rv-name" maxlength="20" placeholder="닉네임 (선택, 20자까지)" hidden>
         <div class="star-in" id="rv-stars" role="group" aria-label="별점 선택"></div>
         <textarea id="rv-text" maxlength="500" placeholder="좋았던 점, 아쉬운 점을 자유롭게 적어 주세요 (500자까지)"></textarea>
         <div class="rv-actions">
@@ -292,6 +306,10 @@ th.n { text-align: right; }
 <script>
 /* ===== 후원 링크: 토스·카카오페이·Buy Me a Coffee 등 https 주소를 넣으면 후원 버튼이 나타납니다 ===== */
 const DONATE_URL = "";
+
+/* ===== 리뷰 저장소 (GitHub Pages 공개 사이트용): Supabase 프로젝트의 Project URL과 anon public 키 ===== */
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
 
 /* ===== DATA: 월간 자동 업데이트가 이 블록만 고칩니다 ===== */
 const DATA = {
@@ -479,27 +497,122 @@ document.querySelectorAll(".filters button").forEach(b => {
 });
 renderCards(saved);
 
-// Reviews (shared db: reviews/<userId> holds one person's reviews)
+// Reviews. Two storage backends behind one interface:
+//  - inside claude.ai (artifact viewer): the artifact's shared db, one doc per person at reviews/<userId>
+//  - on the public site (GitHub Pages): Supabase table "reviews", anonymous sign-in per browser
 const TARGETS = [{ id: "site", name: "이 사이트" }, ...SV.map(s => ({ id: s.id, name: s.name }))];
-const RV = { db: null, user: null, myId: null, owner: false, canWrite: null, docs: {}, names: {}, cur: "site", pick: 0, loaded: false, busy: false };
+const TARGET_IDS = new Set(TARGETS.map(t => t.id));
+const RV = { be: null, myId: null, owner: false, canWrite: null, list: [], loaded: false, busy: false, cur: "site", pick: 0, nick: false };
 const el = id => document.getElementById(id);
 const starStr = v => { const f = Math.round(v); return `<span class="stars-ro" aria-label="별점 ${v.toFixed(1)}점">${"★".repeat(f)}<span class="off">${"★".repeat(5 - f)}</span></span>`; };
-function entryOf(d, t) {
-  if (!d || typeof d !== "object") return null;
-  const e = t === "site" ? d.site : (d.ai && typeof d.ai === "object" ? d.ai[t] : null);
-  if (!e || typeof e !== "object") return null;
-  const stars = Number(e.stars);
-  if (!Number.isInteger(stars) || stars < 1 || stars > 5) return null;
-  return { stars, text: String(e.text || "").slice(0, 500), at: String(e.at || "") };
+function clean(r) {
+  const stars = Number(r.stars);
+  if (!TARGET_IDS.has(r.target) || !Number.isInteger(stars) || stars < 1 || stars > 5) return null;
+  return { uid: String(r.uid), target: r.target, stars, text: String(r.text || "").slice(0, 500), name: String(r.name || "").slice(0, 20), at: String(r.at || "") };
 }
-function entries(t) {
-  return Object.entries(RV.docs).map(([uid, d]) => { const e = entryOf(d, t); return e && { uid, ...e }; }).filter(Boolean).sort((a, b) => b.at.localeCompare(a.at));
-}
+const entries = t => RV.list.filter(e => e.target === t).sort((a, b) => b.at.localeCompare(a.at));
+const mine = t => RV.list.find(e => e.target === t && e.uid === RV.myId) || null;
 function stats(t) {
   const es = entries(t), dist = [0, 0, 0, 0, 0, 0];
   es.forEach(e => dist[e.stars]++);
   return { count: es.length, avg: es.length ? es.reduce((a, e) => a + e.stars, 0) / es.length : 0, dist };
 }
+
+/* --- backend: claude.ai artifact db --- */
+function artifactBackend(db, user) {
+  let docs = {}, names = {}, onList = () => {};
+  const flat = () => {
+    const out = [];
+    Object.entries(docs).forEach(([uid, d]) => {
+      if (!d || typeof d !== "object") return;
+      const push = (target, e) => { if (e && typeof e === "object") { const c = clean({ uid, target, stars: e.stars, text: e.text, at: e.at, name: names[uid] }); if (c) out.push(c); } };
+      push("site", d.site);
+      if (d.ai && typeof d.ai === "object") Object.keys(d.ai).forEach(k => push(k, d.ai[k]));
+    });
+    return out;
+  };
+  async function loadNames() {
+    if (!user) return;
+    const ids = Object.keys(docs).filter(id => !(id in names));
+    if (!ids.length) return;
+    try { const ps = await user.profiles(ids); ids.forEach(id => { names[id] = (ps && ps[id] && ps[id].name) || ""; }); onList(flat(), true); } catch (e) {}
+  }
+  const without = (uid, t) => {
+    const b = JSON.parse(JSON.stringify(docs[uid] || {}));
+    if (t === "site") delete b.site; else if (b.ai) delete b.ai[t];
+    return { b, empty: !b.site && (!b.ai || !Object.keys(b.ai).length) };
+  };
+  const write = async (uid, body, empty) => { const ref = db.doc("reviews/" + uid); if (empty) await ref.delete(); else await ref.set(body); };
+  return {
+    nick: false,
+    async init() {
+      const r = { myId: null, owner: false, canWrite: null };
+      if (user) {
+        try { r.myId = await user.id(); } catch (e) {}
+        try { r.owner = !!(await user.isOwner()); } catch (e) {}
+        try { if ((await user.can("data.write")) === false) r.canWrite = false; } catch (e) {}
+      }
+      if (!r.myId) r.canWrite = false;
+      r.note = !r.myId ? "리뷰를 쓰려면 claude.ai에 로그인해 주세요." : r.canWrite === false ? "이 계정은 리뷰를 읽기만 할 수 있어요." : "";
+      return r;
+    },
+    subscribe(cb, onErr) {
+      onList = cb;
+      db.collection("reviews").limit(1000).onSnapshot(snap => {
+        const next = {};
+        snap.docs.forEach(d => { if (d.exists) next[d.id] = d.data(); });
+        docs = next; cb(flat(), !snap.metadata.fromCache); loadNames();
+      }, onErr);
+    },
+    async save(t, entry) {
+      const body = JSON.parse(JSON.stringify(docs[RV.myId] || {}));
+      const e = { stars: entry.stars, text: entry.text, at: new Date().toISOString() };
+      if (t === "site") body.site = e; else { body.ai = body.ai && typeof body.ai === "object" ? body.ai : {}; body.ai[t] = e; }
+      await write(RV.myId, body, false);
+    },
+    async remove(uid, t) { const { b, empty } = without(uid, t); await write(uid, b, empty); },
+  };
+}
+
+/* --- backend: Supabase (public site) --- */
+function loadScript(src) {
+  return new Promise((ok, bad) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = bad; document.head.append(s); });
+}
+function supabaseBackend() {
+  let client = null, onList = () => {};
+  async function refresh() {
+    const { data, error } = await client.from("reviews").select("user_id,target,stars,nickname,body,updated_at").order("updated_at", { ascending: false }).limit(1000);
+    if (error) throw error;
+    onList((data || []).map(r => clean({ uid: r.user_id, target: r.target, stars: r.stars, text: r.body, name: r.nickname, at: r.updated_at })).filter(Boolean), true);
+  }
+  return {
+    nick: true,
+    async init() {
+      await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js");
+      client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const { data } = await client.auth.getSession();
+      return { myId: data && data.session ? data.session.user.id : null, owner: false, canWrite: true, note: "" };
+    },
+    subscribe(cb, onErr) { onList = cb; refresh().catch(onErr); setInterval(() => { if (!document.hidden) refresh().catch(() => {}); }, 60000); },
+    async save(t, entry) {
+      if (!RV.myId) {
+        const { data, error } = await client.auth.signInAnonymously();
+        if (error) throw error;
+        RV.myId = data.user.id;
+      }
+      const { error } = await client.from("reviews").upsert({ user_id: RV.myId, target: t, stars: entry.stars, nickname: entry.name || null, body: entry.text || null, updated_at: new Date().toISOString() }, { onConflict: "user_id,target" });
+      if (error) throw error;
+      await refresh();
+    },
+    async remove(uid, t) {
+      const { error } = await client.from("reviews").delete().eq("user_id", uid).eq("target", t);
+      if (error) throw error;
+      await refresh();
+    },
+  };
+}
+
+/* --- UI --- */
 function renderTabs() {
   el("rv-tabs").innerHTML = TARGETS.map(t => `<button type="button" role="tab" id="rvt-${t.id}" data-t="${t.id}" aria-selected="${t.id === RV.cur}">${t.name}</button>`).join("");
 }
@@ -519,23 +632,22 @@ function renderReviews() {
     : st.count ? `<span class="muted small">${t.name}</span><b>${st.avg.toFixed(1)}</b>${starStr(st.avg)}<span class="muted small">리뷰 ${st.count}개</span>`
     : `<span class="muted small">${t.name}</span><span>아직 리뷰가 없어요.</span><span class="muted small">첫 리뷰를 남겨 주세요.</span>`;
   el("rv-dist").innerHTML = [5, 4, 3, 2, 1].map(n => `<div><span>${n}점</span><i><span style="width:${st.count ? st.dist[n] / st.count * 100 : 0}%"></span></i><span class="num">${st.dist[n]}</span></div>`).join("");
-  // form
-  const showForm = RV.loaded && RV.myId && RV.canWrite !== false;
+  const showForm = !!RV.be && RV.loaded && RV.canWrite !== false;
   el("rv-form").hidden = !showForm;
+  el("rv-name").hidden = !RV.nick;
   if (showForm) {
-    const mine = entryOf(RV.docs[RV.myId], RV.cur);
-    el("rv-form-title").textContent = `${t.name} — ${mine ? "내 리뷰 고치기" : "리뷰 쓰기"}`;
-    el("rv-del").hidden = !mine;
+    const m = mine(RV.cur);
+    el("rv-form-title").textContent = `${t.name} — ${m ? "내 리뷰 고치기" : "리뷰 쓰기"}`;
+    el("rv-del").hidden = !m;
   }
-  // list
   const list = el("rv-list"); list.textContent = "";
   entries(RV.cur).forEach(e => {
     const li = document.createElement("li");
     const meta = document.createElement("div"); meta.className = "rv-meta";
-    const who = document.createElement("strong"); who.textContent = (RV.names[e.uid] || "익명") + (e.uid === RV.myId ? " (나)" : "");
-    const st = document.createElement("span"); st.innerHTML = starStr(e.stars);
+    const who = document.createElement("strong"); who.textContent = (e.name || "익명") + (e.uid === RV.myId ? " (나)" : "");
+    const st2 = document.createElement("span"); st2.innerHTML = starStr(e.stars);
     const when = document.createElement("span"); when.textContent = e.at ? e.at.slice(0, 10).replace(/-/g, ".") : "";
-    meta.append(who, st, when);
+    meta.append(who, st2, when);
     if (RV.owner && e.uid !== RV.myId) {
       const del = document.createElement("button"); del.type = "button"; del.className = "linkbtn"; del.textContent = "삭제(관리)"; del.dataset.del = e.uid; meta.append(del);
     }
@@ -546,94 +658,82 @@ function renderReviews() {
 }
 function selectTarget(id, scroll) {
   RV.cur = id;
-  const mine = entryOf(RV.docs[RV.myId], id);
-  RV.pick = mine ? mine.stars : 0;
-  el("rv-text").value = mine ? mine.text : "";
+  const m = mine(id);
+  RV.pick = m ? m.stars : 0;
+  el("rv-text").value = m ? m.text : "";
+  if (m && m.name && !el("rv-name").value) el("rv-name").value = m.name;
   el("rv-msg").textContent = "";
   renderTabs(); renderStarsIn(); renderReviews();
   if (scroll) el("reviews").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
-function withoutTarget(d, t) {
-  const b = JSON.parse(JSON.stringify(d || {}));
-  if (t === "site") delete b.site; else if (b.ai) delete b.ai[t];
-  const empty = !b.site && (!b.ai || !Object.keys(b.ai).length);
-  return { b, empty };
-}
-async function writeDoc(uid, body, empty) {
-  const ref = RV.db.doc("reviews/" + uid);
-  if (empty) await ref.delete(); else await ref.set(body);
-}
 function writeError(e) {
-  if (e && e.code === "invalid_argument") { RV.canWrite = false; el("rv-note").textContent = "이 계정은 리뷰를 쓸 수 없어요. 사이트 주인이 참여자로 초대한 사람만 작성할 수 있어요."; renderReviews(); return "저장하지 못했어요."; }
-  if (e && e.code === "quota_exceeded") return "리뷰 저장 공간이 가득 찼어요. 사이트 주인에게 알려 주세요.";
-  if (e && e.code === "resource_exhausted") return "잠시 후 다시 시도해 주세요.";
+  const code = e && e.code;
+  if (code === "invalid_argument") { RV.canWrite = false; el("rv-note").textContent = "이 계정은 리뷰를 쓸 수 없어요."; renderReviews(); return "저장하지 못했어요."; }
+  if (code === "quota_exceeded") return "리뷰 저장 공간이 가득 찼어요. 사이트 주인에게 알려 주세요.";
+  if (code === "resource_exhausted" || code === "429" || (e && e.status === 429)) return "잠시 후 다시 시도해 주세요.";
   return "저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
+}
+function onList(list, confirmed) {
+  RV.list = list;
+  const first = !RV.loaded; RV.loaded = true;
+  if (confirmed && RV.timer) { clearTimeout(RV.timer); RV.timer = null; }
+  if (first) selectTarget(RV.cur); else renderReviews();
+  renderCardRates();
 }
 el("rv-tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) selectTarget(b.dataset.t); });
 el("rv-stars").addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if (b) { RV.pick = +b.dataset.n; renderStarsIn(); } });
 el("cards").addEventListener("click", e => { const b = e.target.closest("button[data-go]"); if (b) selectTarget(b.dataset.go, true); });
 el("rv-form").addEventListener("submit", async e => {
   e.preventDefault();
-  if (RV.busy || !RV.db) return;
+  if (RV.busy || !RV.be) return;
   if (!RV.pick) { el("rv-msg").textContent = "별점을 먼저 골라 주세요."; return; }
-  const body = JSON.parse(JSON.stringify(RV.docs[RV.myId] || {}));
-  const entry = { stars: RV.pick, text: el("rv-text").value.trim().slice(0, 500), at: new Date().toISOString() };
-  if (RV.cur === "site") body.site = entry; else { body.ai = body.ai && typeof body.ai === "object" ? body.ai : {}; body.ai[RV.cur] = entry; }
   RV.busy = true; el("rv-save").disabled = true; el("rv-msg").textContent = "저장 중…";
-  try { await writeDoc(RV.myId, body, false); el("rv-msg").textContent = "저장했어요."; }
-  catch (err) { el("rv-msg").textContent = writeError(err); }
+  try {
+    await RV.be.save(RV.cur, { stars: RV.pick, text: el("rv-text").value.trim().slice(0, 500), name: el("rv-name").value.trim().slice(0, 20) });
+    el("rv-msg").textContent = "저장했어요."; renderReviews();
+  } catch (err) { el("rv-msg").textContent = writeError(err); }
   finally { RV.busy = false; el("rv-save").disabled = false; }
 });
 el("rv-del").addEventListener("click", async () => {
-  if (RV.busy || !RV.db) return;
-  const { b, empty } = withoutTarget(RV.docs[RV.myId], RV.cur);
+  if (RV.busy || !RV.be || !RV.myId) return;
   RV.busy = true; el("rv-msg").textContent = "삭제 중…";
-  try { await writeDoc(RV.myId, b, empty); RV.pick = 0; el("rv-text").value = ""; renderStarsIn(); el("rv-msg").textContent = "삭제했어요."; }
+  try { await RV.be.remove(RV.myId, RV.cur); RV.pick = 0; el("rv-text").value = ""; renderStarsIn(); renderReviews(); el("rv-msg").textContent = "삭제했어요."; }
   catch (err) { el("rv-msg").textContent = writeError(err); }
   finally { RV.busy = false; }
 });
 el("rv-list").addEventListener("click", async e => {
   const b = e.target.closest("button[data-del]"); if (!b || RV.busy || !RV.owner) return;
-  const uid = b.dataset.del, { b: body, empty } = withoutTarget(RV.docs[uid], RV.cur);
   RV.busy = true; b.disabled = true;
-  try { await writeDoc(uid, body, empty); } catch (err) { el("rv-note").textContent = "삭제하지 못했어요."; }
+  try { await RV.be.remove(b.dataset.del, RV.cur); } catch (err) { el("rv-note").textContent = "삭제하지 못했어요."; }
   finally { RV.busy = false; }
 });
-async function loadNames() {
-  if (!RV.user) return;
-  const ids = Object.keys(RV.docs).filter(id => !(id in RV.names));
-  if (!ids.length) return;
-  try { const ps = await RV.user.profiles(ids); ids.forEach(id => { RV.names[id] = (ps && ps[id] && ps[id].name) || ""; }); renderReviews(); } catch (e) {}
-}
 selectTarget("site");
 renderCardRates();
 (async () => {
   const c = window.claude;
-  const [db, user] = c && c.use ? await Promise.all([c.use("db"), c.use("user")]) : [null, null];
-  if (!db) {
-    RV.loaded = true;
-    el("rv-note").textContent = "리뷰는 claude.ai에 로그인한 상태에서 보고 쓸 수 있어요.";
+  let be = null;
+  if (c && typeof c.use === "function") {
+    const [db, user] = await Promise.all([c.use("db"), c.use("user")]);
+    if (db) be = artifactBackend(db, user);
+    else el("rv-note").textContent = "리뷰는 claude.ai에 로그인한 상태에서 보고 쓸 수 있어요.";
+  } else if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+    be = supabaseBackend();
+  } else {
+    el("rv-note").textContent = "리뷰 기능을 준비하고 있어요.";
+  }
+  if (!be) { RV.loaded = true; renderReviews(); renderCardRates(); return; }
+  try {
+    const r = await be.init();
+    RV.be = be; RV.myId = r.myId; RV.owner = r.owner; RV.canWrite = r.canWrite; RV.nick = be.nick;
+    if (r.note) el("rv-note").textContent = r.note;
+  } catch (e) {
+    RV.loaded = true; el("rv-note").textContent = "리뷰를 불러오지 못했어요. 잠시 후 새로고침해 주세요.";
     renderReviews(); renderCardRates(); return;
   }
-  RV.db = db; RV.user = user;
-  if (user) {
-    try { RV.myId = await user.id(); } catch (e) {}
-    try { RV.owner = !!(await user.isOwner()); } catch (e) {}
-    try { const w = await user.can("data.write"); if (w === false) RV.canWrite = false; } catch (e) {}
-  }
-  if (!RV.myId || RV.canWrite === false) el("rv-note").textContent = RV.myId ? "이 계정은 리뷰를 읽기만 할 수 있어요. 사이트 주인이 참여자로 초대한 사람만 작성할 수 있어요." : "리뷰를 쓰려면 claude.ai에 로그인해 주세요.";
-  const timer = setTimeout(() => { if (!RV.loaded) { el("rv-note").textContent = "리뷰를 아직 불러오지 못했어요. 연결 상태를 확인해 주세요."; } }, 10000);
-  db.collection("reviews").limit(1000).onSnapshot(snap => {
-    const next = {};
-    snap.docs.forEach(d => { if (d.exists) next[d.id] = d.data(); });
-    RV.docs = next;
-    if (!snap.metadata.fromCache) clearTimeout(timer);
-    const first = !RV.loaded; RV.loaded = true;
-    if (first) selectTarget(RV.cur); else renderReviews();
-    renderCardRates(); loadNames();
-  }, err => {
-    clearTimeout(timer); RV.loaded = true;
-    el("rv-note").textContent = "리뷰를 불러오지 못했어요.";
+  RV.timer = setTimeout(() => { if (RV.timer) el("rv-note").textContent = "리뷰를 아직 불러오지 못했어요. 연결 상태를 확인해 주세요."; }, 10000);
+  be.subscribe(onList, () => {
+    if (RV.timer) { clearTimeout(RV.timer); RV.timer = null; }
+    RV.loaded = true; el("rv-note").textContent = "리뷰를 불러오지 못했어요.";
     renderReviews(); renderCardRates();
   });
 })();
@@ -646,3 +746,5 @@ if (/^https:\/\//.test(DONATE_URL)) {
   document.getElementById("donate-fab").hidden = false;
 }
 </script>
+</body>
+</html>
