@@ -1,10 +1,10 @@
-<title>AI 점유율 보드</title>
+<title>check ai top</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
-/* Layout: one reading column; summary chart first, then trend, measure table, service cards, other sites. */
+/* Layout: one reading column; summary chart first, then trend, measure table, service cards, other sites. Donation pill fixed bottom-right. */
 :root {
   --bg: #f4f6f8;
   --surface: #ffffff;
@@ -13,6 +13,7 @@
   --line: #e2e7ec;
   --axis: #c3cbd3;
   --accent: #0f766e;
+  --accent-ink: #ffffff;
   --up: #0b7a35;
   --down: #c0392b;
   --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2;
@@ -23,19 +24,19 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0e1318; --surface: #161d24; --ink: #e8edf2; --muted: #95a3b2; --line: #26313b; --axis: #3d4955;
-    --accent: #2dd4bf; --up: #53c556; --down: #f07167;
+    --accent: #2dd4bf; --accent-ink: #062723; --up: #53c556; --down: #f07167;
     --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef;
     --dot-old: #56626e; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0e1318; --surface: #161d24; --ink: #e8edf2; --muted: #95a3b2; --line: #26313b; --axis: #3d4955;
-  --accent: #2dd4bf; --up: #53c556; --down: #f07167;
+  --accent: #2dd4bf; --accent-ink: #062723; --up: #53c556; --down: #f07167;
   --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef;
   --dot-old: #56626e; color-scheme: dark;
 }
 body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
-.wrap { max-width: 920px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 64px; display: grid; gap: 40px; }
+.wrap { max-width: 920px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 96px; display: grid; gap: 40px; }
 h1, h2, h3 { margin: 0; text-wrap: balance; line-height: 1.3; }
 h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.01em; }
 h2 { font-size: 20px; font-weight: 700; }
@@ -46,7 +47,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
-.eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.eyebrow { font-size: 12px; letter-spacing: 0.08em; color: var(--muted); font-weight: 500; }
 header { display: grid; gap: 12px; }
 header p { max-width: 62ch; }
 section { display: grid; gap: 16px; }
@@ -58,7 +59,7 @@ section { display: grid; gap: 16px; }
 .db-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) 72px; align-items: center; gap: 12px; padding: 6px 0; border-radius: 6px; }
 .db-row:hover { background: color-mix(in srgb, var(--line) 45%, transparent); }
 .db-name { font-weight: 500; display: flex; align-items: center; gap: 8px; }
-.sw { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.sw { width: 10px; height: 10px; border-radius: 50%; flex: none; display: inline-block; }
 .track { position: relative; height: 22px; }
 .track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line); }
 .seg { position: absolute; top: calc(50% - 1px); height: 2px; background: var(--axis); }
@@ -118,31 +119,39 @@ th.n { text-align: right; }
 .site span { font-size: 13px; color: var(--muted); }
 .notes { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
 .notes ul { margin: 0; padding-left: 18px; }
+
+/* Donation */
+.donate-fab { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 15; display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: var(--accent-ink); text-decoration: none; font-weight: 500; font-size: 14px; padding: 10px 16px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); }
+.donate-fab:hover { filter: brightness(1.08); }
+.donate-fab svg { width: 16px; height: 16px; flex: none; }
+.donate-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.donate-box a { display: inline-flex; align-items: center; background: var(--accent); color: var(--accent-ink); text-decoration: none; font-weight: 500; padding: 8px 16px; border-radius: 999px; }
+
 @media (max-width: 520px) {
   h1 { font-size: 25px; }
-  .db-row, .db-axis { grid-template-columns: 78px minmax(0, 1fr) 60px; gap: 8px; }
+  .db-row, .db-axis { grid-template-columns: 92px minmax(0, 1fr) 54px; gap: 8px; }
+  .db-name { font-size: 13px; gap: 6px; }
+  .chg { font-size: 12px; }
   .panel { padding: 16px 12px; }
+  .donate-fab { padding: 9px 14px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
 <div class="wrap">
   <header>
-    <div class="eyebrow">2026년 11월 기준 · 최신 데이터 2026년 10월</div>
-    <h1>AI 점유율 보드</h1>
-    <p class="muted">주요 AI 챗봇 7개의 점유율, 1년 추세, 장단점과 사용자 평가를 한 페이지에 모았습니다. 점유율은 측정 방식(웹 방문, 리퍼럴, 프롬프트 수)에 따라 크게 달라서 출처별로 나눠 표시했습니다.</p>
+    <div class="eyebrow" id="stamp"></div>
+    <h1>check ai top</h1>
+    <p class="muted">주요 AI 챗봇 7개의 점유율, 1년 추세, 장단점과 사용자 평가를 한 페이지에 모았습니다. 점유율은 측정 방식(웹 방문, 리퍼럴, 프롬프트 수)에 따라 크게 달라서 출처별로 나눠 표시했습니다. 새 데이터가 나오면 매월 업데이트됩니다.</p>
   </header>
 
   <section aria-labelledby="h-share">
     <div class="sec-head">
       <h2 id="h-share">웹 트래픽 점유율, 1년 사이 변화</h2>
-      <p class="muted small">Similarweb 생성형 AI 웹사이트 방문 점유율 · 2025년 10월 → 2026년 10월 · 변화는 %p</p>
+      <p class="muted small" id="share-sub"></p>
     </div>
     <div class="panel">
-      <div class="legend" style="margin-bottom:12px">
-        <span><i class="sw" style="background:var(--dot-old)"></i>2025년 10월</span>
-        <span><i class="sw" style="background:var(--ink)"></i>2026년 10월 (서비스 색)</span>
-      </div>
+      <div class="legend" id="db-legend" style="margin-bottom:12px"></div>
       <div class="db" id="db"></div>
       <div class="db-axis"><span></span><div class="ticks" id="ticks"></div><span></span></div>
     </div>
@@ -155,7 +164,7 @@ th.n { text-align: right; }
     </div>
     <div class="panel">
       <div class="legend" id="trend-legend" style="margin-bottom:8px"></div>
-      <div class="chart-box"><svg id="trend" viewBox="0 0 640 300" role="img" aria-label="ChatGPT, Gemini, Claude 웹 트래픽 점유율 추이, 2025년 10월부터 2026년 10월"></svg></div>
+      <div class="chart-box"><svg id="trend" viewBox="0 0 640 300" role="img" aria-label="상위 3개 AI 챗봇 웹 트래픽 점유율 추이"></svg></div>
     </div>
   </section>
 
@@ -166,7 +175,7 @@ th.n { text-align: right; }
     </div>
     <div class="panel tbl-box">
       <table>
-        <thead><tr><th>서비스</th><th class="n">웹 방문<br>Similarweb · 26.10</th><th class="n">리퍼럴<br>StatCounter · 26.08</th><th class="n">프롬프트<br>Comscore · 26.06</th><th>사용자 수 (회사 발표)</th></tr></thead>
+        <thead><tr><th>서비스</th><th class="n" id="th-web"></th><th class="n" id="th-ref"></th><th class="n" id="th-prm"></th><th>사용자 수 (회사 발표)</th></tr></thead>
         <tbody id="mtable"></tbody>
       </table>
     </div>
@@ -201,61 +210,106 @@ th.n { text-align: right; }
     </div>
   </section>
 
+  <section id="donate-sec" aria-labelledby="h-donate" hidden>
+    <div class="panel donate-box">
+      <div>
+        <h2 id="h-donate">check ai top 후원하기</h2>
+        <p class="muted small">광고 없이 매월 데이터를 업데이트하고 있습니다. 도움이 됐다면 커피 한 잔 값으로 응원해 주세요.</p>
+      </div>
+      <a id="donate-link" href="#" target="_blank" rel="noopener">후원하기</a>
+    </div>
+  </section>
+
   <footer class="notes">
     <p><b>출처</b></p>
-    <ul>
-      <li>Similarweb Gen AI 웹 트래픽 점유율 월간 발표 (2025.10, 2026.4, 2026.7–10)</li>
-      <li>StatCounter AI Chatbot Market Share, 전 세계, 2026년 8월</li>
-      <li>Comscore 프롬프트 점유율, 2026년 1월 → 6월 (언론 보도 인용)</li>
-      <li>OpenAI DevDay 2026.9.29 (ChatGPT 주간 사용자), Alphabet 2026.7.22 실적 발표 (Gemini 앱 월간 사용자)</li>
-    </ul>
-    <p>모든 점유율은 추정치이며 앱·API 사용은 대부분 빠져 있습니다. 숫자는 2026년 11월 30일에 정리했고 자동 갱신되지 않습니다.</p>
+    <ul id="sources"></ul>
+    <p id="disclaimer"></p>
   </footer>
 </div>
+<a class="donate-fab" id="donate-fab" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6V8z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M7 3v2M11 3v2"/></svg>후원하기</a>
 <div class="tip" id="tip" hidden></div>
 
 <script>
-const S = [
-  { id: "chatgpt", name: "ChatGPT", maker: "OpenAI", c: "--s1", y25: 71.8, y26: 55.7, ref: 79.4, prm: "50 (1월 70)", users: "주간 12억 (2026.9)",
-    quote: "뭐든 무난하게 해내는 기본값. 다만 예전만큼 압도적이지 않다는 평.",
-    pros: ["이미지·음성·에이전트·GPTs 등 기능 범위가 가장 넓음", "외부 앱 연동과 사용 가이드가 가장 많음", "무료 버전으로도 일상 용도는 충분"],
-    cons: ["1년 새 웹 점유율 16%p 하락", "답변이 장황하거나 맞장구가 과하다는 지적", "최신 모델·고급 기능은 유료 요금제 중심"],
-    best: "처음 써보는 사람, 여러 용도를 한 곳에서" },
-  { id: "gemini", name: "Gemini", maker: "Google", c: "--s2", y25: 13.6, y26: 24.2, ref: 10.9, prm: "30 (1월 17)", users: "앱 월간 9.5억 (2026.7)",
-    quote: "구글 서비스 안에서 쓰기 편하다. 4월 정점 이후로는 주춤.",
-    pros: ["Gmail·Docs·검색·안드로이드와 바로 연결", "긴 문서·영상 같은 큰 입력 처리", "무료 제공량이 넉넉한 편"],
-    cons: ["2026년 4월 26.7%를 정점으로 점유율 정체·하락", "답변 품질이 질문에 따라 들쭉날쭉하다는 후기", "구글 계정·생태계 밖에선 장점이 줄어듦"],
-    best: "구글 워크스페이스·안드로이드 사용자" },
-  { id: "claude", name: "Claude", maker: "Anthropic", c: "--s3", y25: 2.3, y26: 11.5, ref: 2.57, prm: "11 (1월 2)", users: "공식 발표 없음",
-    quote: "글쓰기와 코딩에서 가장 많이 추천받는다. 1년 새 점유율 약 5배.",
-    pros: ["문장이 자연스럽고 긴 글 작성·요약에 강함", "코딩 작업 평가가 높음 (Claude Code 등)", "긴 문서·파일 분석"],
-    cons: ["사용량 한도에 걸린다는 불만이 꾸준함", "리퍼럴 기준으로는 2~3%대로 낮음", "공식 사용자 수를 공개하지 않음"],
-    best: "글쓰기, 개발, 긴 자료 정리" },
-  { id: "deepseek", name: "DeepSeek", maker: "DeepSeek", c: "--s4", y25: 4.1, y26: 3.4, ref: null, prm: "–", users: "공식 발표 없음",
-    quote: "공짜에 성능도 괜찮다. 대신 데이터가 어디로 가는지 걱정된다는 반응.",
-    pros: ["무료로 쓸 수 있는 고성능 모델", "모델 가중치 공개(오픈 웨이트)", "API 가격이 매우 저렴"],
-    cons: ["중국 서버 사용으로 개인정보 우려, 일부 국가 기관은 사용 제한", "정치적으로 민감한 주제는 답변 회피", "점유율 완만한 하락"],
-    best: "비용을 아끼는 개발자, 직접 모델을 돌리려는 사람" },
-  { id: "grok", name: "Grok", maker: "xAI", c: "--s5", y25: 2.8, y26: 2.2, ref: null, prm: "–", users: "공식 발표 없음",
-    quote: "X(트위터) 실시간 소식엔 빠르다. 출력 관련 논란이 잦음.",
-    pros: ["X 게시물 기반 실시간 이슈 파악", "제약이 덜한 대화 톤", "X 프리미엄에 포함"],
-    cons: ["부적절한 출력으로 여러 차례 논란", "X 플랫폼 의존도가 큼", "점유율 소폭 하락"],
-    best: "X를 많이 쓰는 사람, 실시간 화제 확인" },
-  { id: "copilot", name: "Copilot", maker: "Microsoft", c: "--s6", y25: 2.0, y26: 1.1, ref: 2.79, prm: "–", users: "공식 발표 없음",
-    quote: "따로 찾아가기보다 Office·Windows 안에서 쓰는 도구.",
-    pros: ["Windows, Word, Excel, Teams 안에서 바로 사용", "회사 계정·보안 정책과 맞물려 업무용으로 도입 쉬움", "Edge·Bing 검색 연동"],
-    cons: ["독립 웹 점유율은 1%대로 감소", "제품마다 Copilot이 따로 있어 헷갈린다는 후기", "고급 기능은 Microsoft 365 유료 구독 필요"],
-    best: "회사에서 Microsoft 365를 쓰는 직장인" },
-  { id: "perplexity", name: "Perplexity", maker: "Perplexity", c: "--s7", y25: 2.5, y26: 0.8, ref: 4.31, prm: "–", users: "공식 발표 없음",
-    quote: "출처를 달아주는 검색엔진 대용. 대화형 챗봇과는 쓰임새가 다름.",
-    pros: ["답변마다 출처 링크를 붙여 확인이 쉬움", "최신 정보 검색에 강함", "리퍼럴(외부 사이트로 보내는 클릭) 점유율은 높음"],
-    cons: ["웹 방문 점유율은 2.5% → 0.8%로 감소", "창작이나 긴 대화에는 약하다는 평", "대형 챗봇들이 검색 기능을 갖추며 차별점 축소"],
-    best: "자료 조사, 출처가 필요한 검색" },
-];
+/* ===== 후원 링크: 토스·카카오페이·Buy Me a Coffee 등 https 주소를 넣으면 후원 버튼이 나타납니다 ===== */
+const DONATE_URL = "";
 
+/* ===== DATA: 월간 자동 업데이트가 이 블록만 고칩니다 ===== */
+const DATA = {
+  updated: "2026-11-30",
+  cur: "2026.10",          // 최신 Similarweb 월
+  prev: "2025.10",         // 12개월 전
+  refLabel: "StatCounter · 26.08",
+  prmLabel: "Comscore · 26.06",
+  services: [
+    { id: "chatgpt", name: "ChatGPT", maker: "OpenAI", c: "--s1", prev: 71.8, cur: 55.7, ref: 79.4, prm: "50% (1월 70%)", users: "주간 12억 (2026.9)",
+      quote: "뭐든 무난하게 해내는 기본값. 다만 예전만큼 압도적이지 않다는 평.",
+      pros: ["이미지·음성·에이전트·GPTs 등 기능 범위가 가장 넓음", "외부 앱 연동과 사용 가이드가 가장 많음", "무료 버전으로도 일상 용도는 충분"],
+      cons: ["1년 새 웹 점유율 16%p 하락", "답변이 장황하거나 맞장구가 과하다는 지적", "최신 모델·고급 기능은 유료 요금제 중심"],
+      best: "처음 써보는 사람, 여러 용도를 한 곳에서" },
+    { id: "gemini", name: "Gemini", maker: "Google", c: "--s2", prev: 13.6, cur: 24.2, ref: 10.9, prm: "30% (1월 17%)", users: "앱 월간 9.5억 (2026.7)",
+      quote: "구글 서비스 안에서 쓰기 편하다. 4월 정점 이후로는 주춤.",
+      pros: ["Gmail·Docs·검색·안드로이드와 바로 연결", "긴 문서·영상 같은 큰 입력 처리", "무료 제공량이 넉넉한 편"],
+      cons: ["2026년 4월 26.7%를 정점으로 점유율 정체·하락", "답변 품질이 질문에 따라 들쭉날쭉하다는 후기", "구글 계정·생태계 밖에선 장점이 줄어듦"],
+      best: "구글 워크스페이스·안드로이드 사용자" },
+    { id: "claude", name: "Claude", maker: "Anthropic", c: "--s3", prev: 2.3, cur: 11.5, ref: 2.57, prm: "11% (1월 2%)", users: "공식 발표 없음",
+      quote: "글쓰기와 코딩에서 가장 많이 추천받는다. 1년 새 점유율 약 5배.",
+      pros: ["문장이 자연스럽고 긴 글 작성·요약에 강함", "코딩 작업 평가가 높음 (Claude Code 등)", "긴 문서·파일 분석"],
+      cons: ["사용량 한도에 걸린다는 불만이 꾸준함", "리퍼럴 기준으로는 2~3%대로 낮음", "공식 사용자 수를 공개하지 않음"],
+      best: "글쓰기, 개발, 긴 자료 정리" },
+    { id: "deepseek", name: "DeepSeek", maker: "DeepSeek", c: "--s4", prev: 4.1, cur: 3.4, ref: null, prm: null, users: "공식 발표 없음",
+      quote: "공짜에 성능도 괜찮다. 대신 데이터가 어디로 가는지 걱정된다는 반응.",
+      pros: ["무료로 쓸 수 있는 고성능 모델", "모델 가중치 공개(오픈 웨이트)", "API 가격이 매우 저렴"],
+      cons: ["중국 서버 사용으로 개인정보 우려, 일부 국가 기관은 사용 제한", "정치적으로 민감한 주제는 답변 회피", "점유율 완만한 하락"],
+      best: "비용을 아끼는 개발자, 직접 모델을 돌리려는 사람" },
+    { id: "grok", name: "Grok", maker: "xAI", c: "--s5", prev: 2.8, cur: 2.2, ref: null, prm: null, users: "공식 발표 없음",
+      quote: "X(트위터) 실시간 소식엔 빠르다. 출력 관련 논란이 잦음.",
+      pros: ["X 게시물 기반 실시간 이슈 파악", "제약이 덜한 대화 톤", "X 프리미엄에 포함"],
+      cons: ["부적절한 출력으로 여러 차례 논란", "X 플랫폼 의존도가 큼", "점유율 소폭 하락"],
+      best: "X를 많이 쓰는 사람, 실시간 화제 확인" },
+    { id: "copilot", name: "Copilot", maker: "Microsoft", c: "--s6", prev: 2.0, cur: 1.1, ref: 2.79, prm: null, users: "공식 발표 없음",
+      quote: "따로 찾아가기보다 Office·Windows 안에서 쓰는 도구.",
+      pros: ["Windows, Word, Excel, Teams 안에서 바로 사용", "회사 계정·보안 정책과 맞물려 업무용으로 도입 쉬움", "Edge·Bing 검색 연동"],
+      cons: ["독립 웹 점유율은 1%대로 감소", "제품마다 Copilot이 따로 있어 헷갈린다는 후기", "고급 기능은 Microsoft 365 유료 구독 필요"],
+      best: "회사에서 Microsoft 365를 쓰는 직장인" },
+    { id: "perplexity", name: "Perplexity", maker: "Perplexity", c: "--s7", prev: 2.5, cur: 0.8, ref: 4.31, prm: null, users: "공식 발표 없음",
+      quote: "출처를 달아주는 검색엔진 대용. 대화형 챗봇과는 쓰임새가 다름.",
+      pros: ["답변마다 출처 링크를 붙여 확인이 쉬움", "최신 정보 검색에 강함", "리퍼럴(외부 사이트로 보내는 클릭) 점유율은 높음"],
+      cons: ["웹 방문 점유율은 2.5% → 0.8%로 감소", "창작이나 긴 대화에는 약하다는 평", "대형 챗봇들이 검색 기능을 갖추며 차별점 축소"],
+      best: "자료 조사, 출처가 필요한 검색" },
+  ],
+  // 상위 3개 추세: Similarweb에서 확인된 월만 ["YYYY.MM", 점유율]
+  trend: {
+    ChatGPT: [["2025.10", 71.8], ["2026.04", 53.7], ["2026.08", 55.5], ["2026.10", 55.7]],
+    Gemini: [["2025.10", 13.6], ["2026.04", 26.7], ["2026.10", 24.2]],
+    Claude: [["2025.10", 2.3], ["2025.11", 2.1], ["2026.04", 8.0], ["2026.07", 9.6], ["2026.08", 9.3], ["2026.09", 9.6], ["2026.10", 11.5]],
+  },
+  sources: [
+    "Similarweb Gen AI 웹 트래픽 점유율 월간 발표 (2025.10, 2026.4, 2026.7–10)",
+    "StatCounter AI Chatbot Market Share, 전 세계, 2026년 8월",
+    "Comscore 프롬프트 점유율, 2026년 1월 → 6월 (언론 보도 인용)",
+    "OpenAI DevDay 2026.9.29 (ChatGPT 주간 사용자), Alphabet 2026.7.22 실적 발표 (Gemini 앱 월간 사용자)",
+  ],
+};
+/* ===== DATA 끝 ===== */
+
+const ym = s => { const [y, m] = s.split(".").map(Number); return { y, m }; };
+const krMonth = s => { const { y, m } = ym(s); return `${y}년 ${m}월`; };
 const fmt = v => v.toFixed(1) + "%";
-const chg = s => +(s.y26 - s.y25).toFixed(1);
-const MAX = 80, pct = v => (v / MAX * 100) + "%";
+const chg = s => +(s.cur - s.prev).toFixed(1);
+const SV = DATA.services;
+const peak = Math.max(...SV.map(s => Math.max(s.cur, s.prev)));
+const MAX = Math.max(20, Math.ceil(peak / 20) * 20), pct = v => (v / MAX * 100) + "%";
+const TICKS = Array.from({ length: MAX / 20 + 1 }, (_, i) => i * 20);
+
+document.getElementById("stamp").textContent = `마지막 업데이트 ${DATA.updated.replace(/-/g, ".")} · 최신 데이터 ${krMonth(DATA.cur)}`;
+document.getElementById("share-sub").textContent = `Similarweb 생성형 AI 웹사이트 방문 점유율 · ${krMonth(DATA.prev)} → ${krMonth(DATA.cur)} · 변화는 %p`;
+document.getElementById("db-legend").innerHTML = `<span><i class="sw" style="background:var(--dot-old)"></i>${krMonth(DATA.prev)}</span><span><i class="sw" style="background:var(--ink)"></i>${krMonth(DATA.cur)} (서비스 색)</span>`;
+document.getElementById("th-web").innerHTML = `웹 방문<br>Similarweb · ${DATA.cur.slice(2)}`;
+document.getElementById("th-ref").innerHTML = `리퍼럴<br>${DATA.refLabel}`;
+document.getElementById("th-prm").innerHTML = `프롬프트<br>${DATA.prmLabel}`;
+document.getElementById("sources").innerHTML = DATA.sources.map(s => `<li>${s}</li>`).join("");
+document.getElementById("disclaimer").textContent = `모든 점유율은 추정치이며 앱·API 사용은 대부분 빠져 있습니다. 새 Similarweb 발표가 나오면 매월 업데이트합니다. 마지막 업데이트 ${DATA.updated.replace(/-/g, ".")}.`;
+
 const tip = document.getElementById("tip");
 function showTip(e, html) { tip.innerHTML = html; tip.hidden = false; moveTip(e); }
 function moveTip(e) {
@@ -263,68 +317,68 @@ function moveTip(e) {
   tip.style.left = x + "px"; tip.style.top = (e.clientY - tip.offsetHeight - 10) + "px";
 }
 function hideTip() { tip.hidden = true; }
+function bindTips(nodes) {
+  nodes.forEach(n => {
+    n.addEventListener("mouseenter", e => showTip(e, n.dataset.tip));
+    n.addEventListener("mousemove", moveTip);
+    n.addEventListener("mouseleave", hideTip);
+  });
+}
 
 // Dumbbell rows
 const db = document.getElementById("db");
-db.innerHTML = S.map(s => {
-  const d = chg(s), lo = Math.min(s.y25, s.y26), hi = Math.max(s.y25, s.y26);
-  return `<div class="db-row" data-tip="<b>${s.name}</b><br>2025.10 ${fmt(s.y25)} → 2026.10 ${fmt(s.y26)}">
+db.innerHTML = SV.map(s => {
+  const d = chg(s), lo = Math.min(s.prev, s.cur), hi = Math.max(s.prev, s.cur);
+  return `<div class="db-row" data-tip="<b>${s.name}</b><br>${DATA.prev} ${fmt(s.prev)} → ${DATA.cur} ${fmt(s.cur)}">
     <div class="db-name"><i class="sw" style="background:var(${s.c})"></i>${s.name}</div>
     <div class="track">
       <div class="seg" style="left:${pct(lo)};width:calc(${pct(hi)} - ${pct(lo)})"></div>
-      <div class="dot old" style="left:${pct(s.y25)}"></div>
-      <div class="dot" style="left:${pct(s.y26)};background:var(${s.c})"></div>
-      <div class="val num" style="left:${pct(s.y26)}">${fmt(s.y26)}</div>
+      <div class="dot old" style="left:${pct(s.prev)}"></div>
+      <div class="dot" style="left:${pct(s.cur)};background:var(${s.c})"></div>
+      <div class="val num" style="left:${pct(s.cur)}">${fmt(s.cur)}</div>
     </div>
     <div class="chg num ${d >= 0 ? "up" : "down"}">${d >= 0 ? "▲ +" : "▼ "}${d.toFixed(1)}</div>
   </div>`;
 }).join("");
-document.getElementById("ticks").innerHTML = [0, 20, 40, 60, 80].map(t => `<span class="num" style="left:${pct(t)}">${t}%</span>`).join("");
-db.querySelectorAll(".db-row").forEach(r => {
-  r.addEventListener("mouseenter", e => showTip(e, r.dataset.tip));
-  r.addEventListener("mousemove", moveTip);
-  r.addEventListener("mouseleave", hideTip);
-});
+document.getElementById("ticks").innerHTML = TICKS.map(t => `<span class="num" style="left:${pct(t)}">${t}%</span>`).join("");
+bindTips(db.querySelectorAll(".db-row"));
 
-// Trend chart (month index 0 = 2025.10 … 12 = 2026.10)
-const T = [
-  { name: "ChatGPT", c: "--s1", pts: [[0, 71.8], [6, 53.7], [10, 55.5], [12, 55.7]] },
-  { name: "Gemini", c: "--s2", pts: [[0, 13.6], [6, 26.7], [12, 24.2]] },
-  { name: "Claude", c: "--s3", pts: [[0, 2.3], [1, 2.1], [6, 8.0], [9, 9.6], [10, 9.3], [11, 9.6], [12, 11.5]] },
-];
-const M = ["25.10", "11", "12", "26.1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
+// Trend chart: x axis runs prev → cur month
+const p0 = ym(DATA.prev), N = (ym(DATA.cur).y - p0.y) * 12 + ym(DATA.cur).m - p0.m;
+const idx = s => { const { y, m } = ym(s); return (y - p0.y) * 12 + m - p0.m; };
+const label = i => { const t = p0.m - 1 + i, y = p0.y + Math.floor(t / 12), m = t % 12 + 1; return { short: m === 1 || i === 0 ? `${String(y).slice(2)}.${m}` : String(m), full: `${y}.${m}` }; };
+const colorOf = n => (SV.find(s => s.name === n) || {}).c || "--muted";
 const svg = document.getElementById("trend");
 const L = 44, R = 92, TOP = 16, B = 268, W = 640;
-const X = i => L + i / 12 * (W - L - R), Y = v => B - v / 80 * (B - TOP);
+const X = i => L + i / N * (W - L - R), Y = v => B - v / MAX * (B - TOP);
 let h = "";
-[0, 20, 40, 60, 80].forEach(t => {
+TICKS.forEach(t => {
   h += `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(${t ? "--line" : "--axis"})" stroke-width="1"/>`;
   h += `<text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end" font-size="12" fill="var(--muted)" font-family="var(--font-num)">${t}%</text>`;
 });
-M.forEach((m, i) => { if (i % 2 === 0) h += `<text x="${X(i)}" y="${B + 20}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="var(--font-num)">${m}</text>`; });
-T.forEach(s => {
+for (let i = 0; i <= N; i += 2) h += `<text x="${X(i)}" y="${B + 20}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="var(--font-num)">${label(i).short}</text>`;
+const series = Object.entries(DATA.trend).map(([name, pts]) => ({ name, c: colorOf(name), pts: pts.map(([m, v]) => [idx(m), v]).filter(p => p[0] >= 0 && p[0] <= N) }));
+const ends = series.map(s => ({ s, y: Y(s.pts[s.pts.length - 1][1]) })).sort((a, b) => a.y - b.y);
+for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 16) ends[i].y = ends[i - 1].y + 16;
+series.forEach(s => {
   h += `<polyline fill="none" stroke="var(${s.c})" stroke-width="2" stroke-linejoin="round" points="${s.pts.map(p => X(p[0]) + "," + Y(p[1])).join(" ")}"/>`;
   s.pts.forEach(p => {
     h += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="var(${s.c})" stroke="var(--surface)" stroke-width="2"/>`;
-    h += `<circle class="hit" cx="${X(p[0])}" cy="${Y(p[1])}" r="12" fill="transparent" data-tip="<b>${s.name}</b> · ${M[p[0]].length > 2 ? "20" + M[p[0]] : (p[0] < 3 ? "2025." : "2026.") + M[p[0]]}<br>${fmt(p[1])}"/>`;
+    h += `<circle class="hit" cx="${X(p[0])}" cy="${Y(p[1])}" r="12" fill="transparent" data-tip="<b>${s.name}</b> · ${label(p[0]).full}<br>${fmt(p[1])}"/>`;
   });
-  const last = s.pts[s.pts.length - 1];
-  h += `<text x="${X(12) + 10}" y="${Y(last[1]) + 4}" font-size="13" fill="var(--ink)" font-weight="500">${s.name} ${last[1]}%</text>`;
+  const last = s.pts[s.pts.length - 1], ly = ends.find(e => e.s === s).y;
+  h += `<text x="${X(last[0]) + 10}" y="${ly + 4}" font-size="13" fill="var(--ink)" font-weight="500">${s.name} ${last[1]}%</text>`;
 });
 svg.innerHTML = h;
-svg.querySelectorAll(".hit").forEach(c => {
-  c.addEventListener("mouseenter", e => showTip(e, c.dataset.tip));
-  c.addEventListener("mousemove", moveTip);
-  c.addEventListener("mouseleave", hideTip);
-});
-document.getElementById("trend-legend").innerHTML = T.map(s => `<span><i class="sw" style="background:var(${s.c})"></i>${s.name}</span>`).join("");
+bindTips(svg.querySelectorAll(".hit"));
+document.getElementById("trend-legend").innerHTML = series.map(s => `<span><i class="sw" style="background:var(${s.c})"></i>${s.name}</span>`).join("");
 
 // Measure table
-document.getElementById("mtable").innerHTML = S.map(s => `<tr>
+document.getElementById("mtable").innerHTML = SV.map(s => `<tr>
   <td><span style="display:inline-flex;align-items:center;gap:8px"><i class="sw" style="background:var(${s.c})"></i>${s.name}</span></td>
-  <td class="n">${fmt(s.y26)}</td>
+  <td class="n">${fmt(s.cur)}</td>
   <td class="n">${s.ref == null ? "–" : s.ref.toFixed(2) + "%"}</td>
-  <td class="n">${s.prm === "–" ? "–" : s.prm.replace(/^(\d+)/, "$1%").replace(/(\d+)\)$/, "$1%)")}</td>
+  <td class="n">${s.prm == null ? "–" : s.prm}</td>
   <td>${s.users}</td></tr>`).join("");
 
 // Cards
@@ -332,17 +386,17 @@ function trend(s) {
   const d = chg(s);
   if (d >= 1) return { k: "up", t: `상승세 +${d.toFixed(1)}%p` };
   if (d <= -1) return { k: "down", t: `하락세 ${d.toFixed(1)}%p` };
-  return { k: d >= 0 ? "flat" : "down", t: d >= 0 ? `보합 +${d.toFixed(1)}%p` : `소폭 하락 ${d.toFixed(1)}%p` };
+  return d >= 0 ? { k: "flat", t: `보합 +${d.toFixed(1)}%p` } : { k: "down", t: `소폭 하락 ${d.toFixed(1)}%p` };
 }
 const cards = document.getElementById("cards");
 function renderCards(f) {
-  cards.innerHTML = S.filter(s => f === "all" || (f === "up" ? chg(s) > 0 : chg(s) < 0)).map(s => {
+  cards.innerHTML = SV.filter(s => f === "all" || (f === "up" ? chg(s) > 0 : chg(s) < 0)).map(s => {
     const tr = trend(s);
     return `<article class="card">
       <div class="card-top"><h3><i class="sw" style="background:var(${s.c})"></i>${s.name} <span class="maker">${s.maker}</span></h3><span class="pill ${tr.k}">${tr.t}</span></div>
       <div class="stats">
-        <div class="stat"><b>${fmt(s.y26)}</b><span>웹 점유율 26.10</span></div>
-        <div class="stat"><b>${fmt(s.y25)}</b><span>1년 전</span></div>
+        <div class="stat"><b>${fmt(s.cur)}</b><span>웹 점유율 ${DATA.cur.slice(2)}</span></div>
+        <div class="stat"><b>${fmt(s.prev)}</b><span>1년 전</span></div>
       </div>
       <p class="quote">${s.quote}</p>
       <div class="pc"><h4>장점</h4><ul>${s.pros.map(x => `<li>${x}</li>`).join("")}</ul></div>
@@ -362,4 +416,12 @@ document.querySelectorAll(".filters button").forEach(b => {
   });
 });
 renderCards(saved);
+
+// Donation
+if (/^https:\/\//.test(DONATE_URL)) {
+  document.getElementById("donate-link").href = DONATE_URL;
+  document.getElementById("donate-fab").href = DONATE_URL;
+  document.getElementById("donate-sec").hidden = false;
+  document.getElementById("donate-fab").hidden = false;
+}
 </script>
