@@ -18,6 +18,7 @@
   --down: #c0392b;
   --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2;
   --dot-old: #b4bdc6;
+  --star: #e09b00;
   --font-body: "IBM Plex Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
@@ -26,14 +27,14 @@
     --bg: #0e1318; --surface: #161d24; --ink: #e8edf2; --muted: #95a3b2; --line: #26313b; --axis: #3d4955;
     --accent: #2dd4bf; --accent-ink: #062723; --up: #53c556; --down: #f07167;
     --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef;
-    --dot-old: #56626e; color-scheme: dark;
+    --dot-old: #56626e; --star: #f5c542; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0e1318; --surface: #161d24; --ink: #e8edf2; --muted: #95a3b2; --line: #26313b; --axis: #3d4955;
   --accent: #2dd4bf; --accent-ink: #062723; --up: #53c556; --down: #f07167;
   --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef;
-  --dot-old: #56626e; color-scheme: dark;
+  --dot-old: #56626e; --star: #f5c542; color-scheme: dark;
 }
 body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
 .wrap { max-width: 920px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 96px; display: grid; gap: 40px; }
@@ -110,6 +111,39 @@ th.n { text-align: right; }
 .pc ul { margin: 0; padding-left: 18px; font-size: 14px; display: grid; gap: 2px; }
 .best { font-size: 13px; }
 .best b { font-weight: 500; }
+
+[hidden] { display: none !important; }
+/* Reviews */
+.rate-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; border-top: 1px solid var(--line); padding-top: 10px; }
+.rate-line button, .linkbtn { font: inherit; font-size: 13px; background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; }
+.stars-ro { color: var(--star); letter-spacing: 1px; }
+.stars-ro .off { color: var(--line); }
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.tabs button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 6px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; flex: none; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.rv-panel { display: grid; gap: 24px; }
+.rv-top { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.rv-avg { display: grid; gap: 2px; }
+.rv-avg b { font-family: var(--font-num); font-size: 40px; font-weight: 500; line-height: 1.1; }
+.dist { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.dist div { display: grid; grid-template-columns: 24px minmax(0, 1fr) 32px; align-items: center; gap: 8px; }
+.dist i { display: block; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.dist i span { display: block; height: 100%; background: var(--star); }
+.rv-form { display: grid; gap: 10px; }
+.star-in { display: flex; gap: 2px; }
+.star-in button { font-size: 28px; line-height: 1; background: none; border: 0; padding: 2px; cursor: pointer; color: var(--line); }
+.star-in button.on { color: var(--star); }
+.rv-form textarea { font: inherit; font-size: 14px; width: 100%; box-sizing: border-box; min-height: 80px; resize: vertical; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+.rv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.btn { font: inherit; font-size: 14px; font-weight: 500; border: 0; border-radius: 999px; padding: 8px 18px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.rv-msg { font-size: 13px; color: var(--muted); }
+.rv-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.rv-list li { display: grid; gap: 4px; padding: 14px 0; border-top: 1px solid var(--line); }
+.rv-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.rv-meta strong { color: var(--ink); font-weight: 500; }
+.rv-list p { font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .rv-top { grid-template-columns: minmax(0, 1fr); } }
 
 /* Other sites */
 .sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
@@ -193,6 +227,32 @@ th.n { text-align: right; }
       <button type="button" id="f-down" data-f="down" aria-pressed="false">하락세</button>
     </div>
     <div class="cards" id="cards"></div>
+  </section>
+
+  <section id="reviews" aria-labelledby="h-reviews">
+    <div class="sec-head">
+      <h2 id="h-reviews">별점 리뷰</h2>
+      <p class="muted small">이 사이트와 각 AI에 별점과 한 줄 평을 남겨 주세요. 대상마다 한 사람당 하나씩이고, 언제든 고칠 수 있어요.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="리뷰 대상" id="rv-tabs"></div>
+    <div class="panel rv-panel">
+      <div class="rv-top">
+        <div class="rv-avg" id="rv-avg"></div>
+        <div class="dist" id="rv-dist"></div>
+      </div>
+      <form class="rv-form" id="rv-form" hidden>
+        <label for="rv-text" class="small" id="rv-form-title">내 리뷰</label>
+        <div class="star-in" id="rv-stars" role="group" aria-label="별점 선택"></div>
+        <textarea id="rv-text" maxlength="500" placeholder="좋았던 점, 아쉬운 점을 자유롭게 적어 주세요 (500자까지)"></textarea>
+        <div class="rv-actions">
+          <button type="submit" class="btn" id="rv-save">리뷰 저장</button>
+          <button type="button" class="linkbtn" id="rv-del" hidden>내 리뷰 삭제</button>
+          <span class="rv-msg" id="rv-msg" role="status"></span>
+        </div>
+      </form>
+      <p class="rv-msg" id="rv-note"></p>
+      <ul class="rv-list" id="rv-list"></ul>
+    </div>
   </section>
 
   <section aria-labelledby="h-sites">
@@ -402,6 +462,7 @@ function renderCards(f) {
       <div class="pc"><h4>장점</h4><ul>${s.pros.map(x => `<li>${x}</li>`).join("")}</ul></div>
       <div class="pc"><h4>단점</h4><ul>${s.cons.map(x => `<li>${x}</li>`).join("")}</ul></div>
       <p class="best"><b>추천 대상</b> · ${s.best}</p>
+      <div class="rate-line"><span class="card-rate" data-rate="${s.id}"></span><button type="button" data-go="${s.id}">리뷰 보기·쓰기</button></div>
     </article>`;
   }).join("");
 }
@@ -412,10 +473,170 @@ document.querySelectorAll(".filters button").forEach(b => {
   b.addEventListener("click", () => {
     document.querySelectorAll(".filters button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
     renderCards(b.dataset.f);
+    if (window.afterCards) window.afterCards();
     try { localStorage.setItem("ai-share-filter", b.dataset.f); } catch (e) {}
   });
 });
 renderCards(saved);
+
+// Reviews (shared db: reviews/<userId> holds one person's reviews)
+const TARGETS = [{ id: "site", name: "이 사이트" }, ...SV.map(s => ({ id: s.id, name: s.name }))];
+const RV = { db: null, user: null, myId: null, owner: false, canWrite: null, docs: {}, names: {}, cur: "site", pick: 0, loaded: false, busy: false };
+const el = id => document.getElementById(id);
+const starStr = v => { const f = Math.round(v); return `<span class="stars-ro" aria-label="별점 ${v.toFixed(1)}점">${"★".repeat(f)}<span class="off">${"★".repeat(5 - f)}</span></span>`; };
+function entryOf(d, t) {
+  if (!d || typeof d !== "object") return null;
+  const e = t === "site" ? d.site : (d.ai && typeof d.ai === "object" ? d.ai[t] : null);
+  if (!e || typeof e !== "object") return null;
+  const stars = Number(e.stars);
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) return null;
+  return { stars, text: String(e.text || "").slice(0, 500), at: String(e.at || "") };
+}
+function entries(t) {
+  return Object.entries(RV.docs).map(([uid, d]) => { const e = entryOf(d, t); return e && { uid, ...e }; }).filter(Boolean).sort((a, b) => b.at.localeCompare(a.at));
+}
+function stats(t) {
+  const es = entries(t), dist = [0, 0, 0, 0, 0, 0];
+  es.forEach(e => dist[e.stars]++);
+  return { count: es.length, avg: es.length ? es.reduce((a, e) => a + e.stars, 0) / es.length : 0, dist };
+}
+function renderTabs() {
+  el("rv-tabs").innerHTML = TARGETS.map(t => `<button type="button" role="tab" id="rvt-${t.id}" data-t="${t.id}" aria-selected="${t.id === RV.cur}">${t.name}</button>`).join("");
+}
+function renderStarsIn() {
+  el("rv-stars").innerHTML = [1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" class="${n <= RV.pick ? "on" : ""}" aria-label="${n}점" aria-pressed="${n === RV.pick}">★</button>`).join("");
+}
+function renderCardRates() {
+  document.querySelectorAll(".card-rate").forEach(n => {
+    const st = stats(n.dataset.rate);
+    n.innerHTML = !RV.loaded ? '<span class="muted">사용자 별점</span>' : st.count ? `${starStr(st.avg)} <b class="num">${st.avg.toFixed(1)}</b> <span class="muted">(${st.count})</span>` : '<span class="muted">아직 리뷰 없음</span>';
+  });
+}
+window.afterCards = renderCardRates;
+function renderReviews() {
+  const t = TARGETS.find(x => x.id === RV.cur), st = stats(RV.cur);
+  el("rv-avg").innerHTML = !RV.loaded ? `<span class="muted small">${t.name}</span><span class="muted">리뷰를 불러오는 중…</span>`
+    : st.count ? `<span class="muted small">${t.name}</span><b>${st.avg.toFixed(1)}</b>${starStr(st.avg)}<span class="muted small">리뷰 ${st.count}개</span>`
+    : `<span class="muted small">${t.name}</span><span>아직 리뷰가 없어요.</span><span class="muted small">첫 리뷰를 남겨 주세요.</span>`;
+  el("rv-dist").innerHTML = [5, 4, 3, 2, 1].map(n => `<div><span>${n}점</span><i><span style="width:${st.count ? st.dist[n] / st.count * 100 : 0}%"></span></i><span class="num">${st.dist[n]}</span></div>`).join("");
+  // form
+  const showForm = RV.loaded && RV.myId && RV.canWrite !== false;
+  el("rv-form").hidden = !showForm;
+  if (showForm) {
+    const mine = entryOf(RV.docs[RV.myId], RV.cur);
+    el("rv-form-title").textContent = `${t.name} — ${mine ? "내 리뷰 고치기" : "리뷰 쓰기"}`;
+    el("rv-del").hidden = !mine;
+  }
+  // list
+  const list = el("rv-list"); list.textContent = "";
+  entries(RV.cur).forEach(e => {
+    const li = document.createElement("li");
+    const meta = document.createElement("div"); meta.className = "rv-meta";
+    const who = document.createElement("strong"); who.textContent = (RV.names[e.uid] || "익명") + (e.uid === RV.myId ? " (나)" : "");
+    const st = document.createElement("span"); st.innerHTML = starStr(e.stars);
+    const when = document.createElement("span"); when.textContent = e.at ? e.at.slice(0, 10).replace(/-/g, ".") : "";
+    meta.append(who, st, when);
+    if (RV.owner && e.uid !== RV.myId) {
+      const del = document.createElement("button"); del.type = "button"; del.className = "linkbtn"; del.textContent = "삭제(관리)"; del.dataset.del = e.uid; meta.append(del);
+    }
+    li.append(meta);
+    if (e.text) { const p = document.createElement("p"); p.textContent = e.text; li.append(p); }
+    list.append(li);
+  });
+}
+function selectTarget(id, scroll) {
+  RV.cur = id;
+  const mine = entryOf(RV.docs[RV.myId], id);
+  RV.pick = mine ? mine.stars : 0;
+  el("rv-text").value = mine ? mine.text : "";
+  el("rv-msg").textContent = "";
+  renderTabs(); renderStarsIn(); renderReviews();
+  if (scroll) el("reviews").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+function withoutTarget(d, t) {
+  const b = JSON.parse(JSON.stringify(d || {}));
+  if (t === "site") delete b.site; else if (b.ai) delete b.ai[t];
+  const empty = !b.site && (!b.ai || !Object.keys(b.ai).length);
+  return { b, empty };
+}
+async function writeDoc(uid, body, empty) {
+  const ref = RV.db.doc("reviews/" + uid);
+  if (empty) await ref.delete(); else await ref.set(body);
+}
+function writeError(e) {
+  if (e && e.code === "invalid_argument") { RV.canWrite = false; el("rv-note").textContent = "이 계정은 리뷰를 쓸 수 없어요. 사이트 주인이 참여자로 초대한 사람만 작성할 수 있어요."; renderReviews(); return "저장하지 못했어요."; }
+  if (e && e.code === "quota_exceeded") return "리뷰 저장 공간이 가득 찼어요. 사이트 주인에게 알려 주세요.";
+  if (e && e.code === "resource_exhausted") return "잠시 후 다시 시도해 주세요.";
+  return "저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
+}
+el("rv-tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) selectTarget(b.dataset.t); });
+el("rv-stars").addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if (b) { RV.pick = +b.dataset.n; renderStarsIn(); } });
+el("cards").addEventListener("click", e => { const b = e.target.closest("button[data-go]"); if (b) selectTarget(b.dataset.go, true); });
+el("rv-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (RV.busy || !RV.db) return;
+  if (!RV.pick) { el("rv-msg").textContent = "별점을 먼저 골라 주세요."; return; }
+  const body = JSON.parse(JSON.stringify(RV.docs[RV.myId] || {}));
+  const entry = { stars: RV.pick, text: el("rv-text").value.trim().slice(0, 500), at: new Date().toISOString() };
+  if (RV.cur === "site") body.site = entry; else { body.ai = body.ai && typeof body.ai === "object" ? body.ai : {}; body.ai[RV.cur] = entry; }
+  RV.busy = true; el("rv-save").disabled = true; el("rv-msg").textContent = "저장 중…";
+  try { await writeDoc(RV.myId, body, false); el("rv-msg").textContent = "저장했어요."; }
+  catch (err) { el("rv-msg").textContent = writeError(err); }
+  finally { RV.busy = false; el("rv-save").disabled = false; }
+});
+el("rv-del").addEventListener("click", async () => {
+  if (RV.busy || !RV.db) return;
+  const { b, empty } = withoutTarget(RV.docs[RV.myId], RV.cur);
+  RV.busy = true; el("rv-msg").textContent = "삭제 중…";
+  try { await writeDoc(RV.myId, b, empty); RV.pick = 0; el("rv-text").value = ""; renderStarsIn(); el("rv-msg").textContent = "삭제했어요."; }
+  catch (err) { el("rv-msg").textContent = writeError(err); }
+  finally { RV.busy = false; }
+});
+el("rv-list").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-del]"); if (!b || RV.busy || !RV.owner) return;
+  const uid = b.dataset.del, { b: body, empty } = withoutTarget(RV.docs[uid], RV.cur);
+  RV.busy = true; b.disabled = true;
+  try { await writeDoc(uid, body, empty); } catch (err) { el("rv-note").textContent = "삭제하지 못했어요."; }
+  finally { RV.busy = false; }
+});
+async function loadNames() {
+  if (!RV.user) return;
+  const ids = Object.keys(RV.docs).filter(id => !(id in RV.names));
+  if (!ids.length) return;
+  try { const ps = await RV.user.profiles(ids); ids.forEach(id => { RV.names[id] = (ps && ps[id] && ps[id].name) || ""; }); renderReviews(); } catch (e) {}
+}
+selectTarget("site");
+renderCardRates();
+(async () => {
+  const c = window.claude;
+  const [db, user] = c && c.use ? await Promise.all([c.use("db"), c.use("user")]) : [null, null];
+  if (!db) {
+    RV.loaded = true;
+    el("rv-note").textContent = "리뷰는 claude.ai에 로그인한 상태에서 보고 쓸 수 있어요.";
+    renderReviews(); renderCardRates(); return;
+  }
+  RV.db = db; RV.user = user;
+  if (user) {
+    try { RV.myId = await user.id(); } catch (e) {}
+    try { RV.owner = !!(await user.isOwner()); } catch (e) {}
+    try { const w = await user.can("data.write"); if (w === false) RV.canWrite = false; } catch (e) {}
+  }
+  if (!RV.myId || RV.canWrite === false) el("rv-note").textContent = RV.myId ? "이 계정은 리뷰를 읽기만 할 수 있어요. 사이트 주인이 참여자로 초대한 사람만 작성할 수 있어요." : "리뷰를 쓰려면 claude.ai에 로그인해 주세요.";
+  const timer = setTimeout(() => { if (!RV.loaded) { el("rv-note").textContent = "리뷰를 아직 불러오지 못했어요. 연결 상태를 확인해 주세요."; } }, 10000);
+  db.collection("reviews").limit(1000).onSnapshot(snap => {
+    const next = {};
+    snap.docs.forEach(d => { if (d.exists) next[d.id] = d.data(); });
+    RV.docs = next;
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    const first = !RV.loaded; RV.loaded = true;
+    if (first) selectTarget(RV.cur); else renderReviews();
+    renderCardRates(); loadNames();
+  }, err => {
+    clearTimeout(timer); RV.loaded = true;
+    el("rv-note").textContent = "리뷰를 불러오지 못했어요.";
+    renderReviews(); renderCardRates();
+  });
+})();
 
 // Donation
 if (/^https:\/\//.test(DONATE_URL)) {
