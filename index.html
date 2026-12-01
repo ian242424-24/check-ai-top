@@ -246,6 +246,15 @@ th.n { text-align: right; }
     <div class="cards" id="cards"></div>
   </section>
 
+  <section aria-labelledby="h-posts">
+    <div class="sec-head">
+      <h2 id="h-posts">월간 리포트</h2>
+      <p class="muted small">매월 새 데이터가 나오면 무엇이 바뀌었는지 짧게 정리합니다.</p>
+    </div>
+    <div class="sites" id="posts"></div>
+    <p class="small"><a href="https://ian242424-24.github.io/check-ai-top/posts/" target="_blank" rel="noopener">리포트 전체 보기</a></p>
+  </section>
+
   <section id="reviews" aria-labelledby="h-reviews">
     <div class="sec-head">
       <h2 id="h-reviews">별점 리뷰</h2>
@@ -373,6 +382,12 @@ const DATA = {
   ],
 };
 /* ===== DATA 끝 ===== */
+
+/* ===== 월간 리포트 목록: 새 글은 맨 앞에 추가 ===== */
+const POSTS = [
+  { file: "2026-10.html", title: "2026년 10월: Claude 11.5%로 최고치", summary: "ChatGPT 55.7%, Gemini 24.2%. 1년 사이 무엇이 바뀌었나" },
+];
+document.getElementById("posts").innerHTML = POSTS.slice(0, 6).map(p => `<a class="site" href="https://ian242424-24.github.io/check-ai-top/posts/${p.file}" target="_blank" rel="noopener"><b>${p.title}</b><span>${p.summary}</span></a>`).join("");
 
 const ym = s => { const [y, m] = s.split(".").map(Number); return { y, m }; };
 const krMonth = s => { const { y, m } = ym(s); return `${y}년 ${m}월`; };

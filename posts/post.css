@@ -1,0 +1,36 @@
+/* Shared style for check ai top monthly reports */
+:root {
+  --bg: #f4f6f8; --surface: #ffffff; --ink: #16202a; --muted: #5b6876; --line: #e2e7ec;
+  --accent: #0f766e; --up: #0b7a35; --down: #c0392b;
+  --font-body: "IBM Plex Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0e1318; --surface: #161d24; --ink: #e8edf2; --muted: #95a3b2; --line: #26313b; --accent: #2dd4bf; --up: #53c556; --down: #f07167; color-scheme: dark; }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.75; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 32px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); }
+nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; margin-bottom: 32px; }
+nav a { color: var(--accent); text-decoration: none; font-weight: 500; }
+.brand { color: var(--ink); font-weight: 700; }
+h1 { font-size: 28px; line-height: 1.35; margin: 0 0 8px; text-wrap: balance; }
+h2 { font-size: 20px; margin: 36px 0 8px; }
+.meta { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
+.lead { font-size: 17px; }
+p { margin: 0 0 14px; }
+a { color: var(--accent); }
+.tbl { overflow-x: auto; margin: 16px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+th { font-size: 13px; color: var(--muted); font-weight: 500; }
+td.n, th.n { text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.up { color: var(--up); } .down { color: var(--down); }
+.cta { display: inline-block; margin-top: 8px; background: var(--accent); color: var(--surface); text-decoration: none; font-weight: 500; padding: 10px 18px; border-radius: 999px; }
+.src { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); margin-top: 40px; padding-top: 16px; }
+.src ul { padding-left: 18px; margin: 6px 0 0; }
+.list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.list a { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; text-decoration: none; color: var(--ink); }
+.list a:hover { border-color: var(--accent); }
+.list b { display: block; font-size: 17px; }
+.list span { font-size: 14px; color: var(--muted); }

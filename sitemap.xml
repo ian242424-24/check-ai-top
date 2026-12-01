@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://ian242424-24.github.io/check-ai-top/</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-  </url>
+  <url><loc>https://ian242424-24.github.io/check-ai-top/</loc><lastmod>2026-12-01</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://ian242424-24.github.io/check-ai-top/posts/</loc><lastmod>2026-12-01</lastmod><changefreq>monthly</changefreq></url>
+  <url><loc>https://ian242424-24.github.io/check-ai-top/posts/2026-10.html</loc><lastmod>2026-12-01</lastmod></url>
 </urlset>
